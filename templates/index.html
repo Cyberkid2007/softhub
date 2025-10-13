@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}SoftHub - Software Marketplace{% endblock %}
+
+{% block head %}
+<script src="{{ url_for('static', filename='typing.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1 id="typing-text" class="hero-title">Welcome to SoftHub</h1>
+      <p class="hero-subtitle">Discover, purchase, and download premium software & scripts from talented developers worldwide</p>
+      <div class="hero-buttons">
+        {% if not session.get('user_id') %}
+          <a href="{{ url_for('login') }}" class="btn btn-primary hero-btn">Get Started</a>
+          <a href="{{ url_for('about') }}" class="btn btn-outline hero-btn">Learn More</a>
+        {% else %}
+          <a href="{{ url_for('browse') }}" class="btn btn-primary hero-btn">Browse Software</a>
+          {% if session.get('role') == 'developer' %}
+            <a href="{{ url_for('developer') }}" class="btn btn-outline hero-btn">Upload Software</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-graphic">
+        <div class="floating-card card-1">💻</div>
+        <div class="floating-card card-2">📱</div>
+        <div class="floating-card card-3">🛠️</div>
+        <div class="floating-card card-4">🚀</div>
+        <div class="hero-center">
+          <div class="pulse-ring"></div>
+          <div class="hero-icon">⚡</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <h2 class="section-title">Why Choose SoftHub?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure Transactions</h3>
+        <p>Safe and secure payment processing with revenue sharing for developers</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌍</div>
+        <h3>A Local Marketplace</h3>
+        <p>Connect with developers and users from around the world</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Downloads</h3>
+        <p>Get immediate access to your purchased software with secure links</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Fair Revenue Split</h3>
+        <p>Developers earn 90% of each sale, admin gets 10% platform fee</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number" data-target="0">0</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="0">0</div>
+        <div class="stat-label">Software Titles</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="0">0</div>
+        <div class="stat-label">Developers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="0">0</div>
+        <div class="stat-label">Downloads</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Ready to Get Started?</h2>
+      <p>Join hundreds of users and developers in the SoftHub community</p>
+      {% if not session.get('user_id') %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary cta-btn">Create Account</a>
+      {% else %}
+        <a href="{{ url_for('browse') }}" class="btn btn-primary cta-btn">Browse Now</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if session.get('user_id') %}
+<section class="welcome-back">
+  <div class="container">
+    <div class="welcome-card">
+      <h3>Welcome back, {{ session.get('username') }}!</h3>
+      <p>Ready to explore more amazing software?</p>
+      <a href="{{ url_for('browse') }}" class="btn btn-primary">Browse Software</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+<script src="{{ url_for('static', filename='stats.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Status - SoftHub{% endblock %}
+
+{% block extra_styles %}
+<style>
+.status-terminal {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  font-family: 'Courier New', monospace;
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  border: 1px solid #333;
+  text-align: center;
+}
+
+.status-header {
+  border-bottom: 1px solid #569cd6;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.status-header h1 {
+  color: #569cd6;
+  margin-bottom: 0.5rem;
+}
+
+.status-icon {
+  font-size: 4rem;
+  margin: 1rem 0;
+}
+
+.success-icon {
+  color: #4ec9b0;
+}
+
+.pending-icon {
+  color: #dcdcaa;
+  animation: pulse 2s infinite;
+}
+
+.error-icon {
+  color: #f44747;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.status-message {
+  color: #9cdcfe;
+  margin: 1rem 0;
+  font-size: 1.1rem;
+}
+
+.status-details {
+  background-color: rgba(14, 148, 126, 0.2);
+  padding: 1rem;
+  border-radius: 4px;
+  margin: 2rem 0;
+}
+
+.status-details p {
+  margin: 0.5rem 0;
+  color: #d4d4d4;
+}
+
+.action-buttons {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.action-btn {
+  background-color: #0e70c0;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.3s;
+}
+
+.action-btn:hover {
+  background-color: #005a9e;
+}
+
+.refresh-btn {
+  background-color: #4ec9b0;
+}
+
+.refresh-btn:hover {
+  background-color: #369a85;
+}
+
+.instructions {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #333;
+}
+
+.instructions h3 {
+  color: #4ec9b0;
+  margin-bottom: 1rem;
+}
+
+.instructions ol {
+  text-align: left;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.instructions li {
+  color: #d4d4d4;
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+
+.status-success {
+  color: #4ec9b0;
+}
+
+.status-pending {
+  color: #dcdcaa;
+}
+
+.status-error {
+  color: #f44747;
+}
+
+.status-paid {
+  color: #6a9955;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terminal">
+  <div class="status-terminal">
+    <div class="status-header">
+      <h1>Payment Status</h1>
+      <p class="code-line">// Checking payment status...</p>
+    </div>
+
+    {% if transaction %}
+      {% if transaction.status == 'paid' %}
+        <div class="status-icon success-icon">
+          ✅
+        </div>
+        <div class="status-message">
+          <h2>Payment Successful!</h2>
+          <p>Your payment has been completed successfully.</p>
+        </div>
+        <div class="status-details">
+          <p><strong>Status:</strong> <span class="status-paid">Paid</span></p>
+          <p><strong>Reference:</strong> {{ transaction.reference[:50] }}...</p>
+          <p><strong>Amount:</strong> ${{ "%.2f"|format(transaction.amount) }}</p>
+          <p><strong>Payment Method:</strong> {{ transaction.payment_method.title() }}</p>
+        </div>
+        <div class="action-buttons">
+          <a href="{{ url_for('software_detail', software_id=transaction.software_id) }}" class="action-btn">
+            📥 Access Software
+          </a>
+          <a href="{{ url_for('home') }}" class="action-btn">
+            🏠 Back to Home
+          </a>
+        </div>
+      {% elif transaction.status == 'error' %}
+        <div class="status-icon error-icon">
+          ❌
+        </div>
+        <div class="status-message">
+          <h2>Payment Failed</h2>
+          <p>There was an error processing your payment.</p>
+        </div>
+        <div class="status-details">
+          <p><strong>Status:</strong> <span class="status-error">Error</span></p>
+          <p><strong>Reference:</strong> {{ transaction.reference[:50] }}...</p>
+          <p><strong>Error:</strong> {{ transaction.metadata|from_json.get('error', 'Unknown error') }}</p>
+        </div>
+        <div class="action-buttons">
+          <a href="{{ url_for('home') }}" class="action-btn">
+            🏠 Back to Home
+          </a>
+        </div>
+      {% else %}
+        <div class="status-icon pending-icon">
+          ⏳
+        </div>
+        <div class="status-message">
+          <h2>Payment Request Sent!</h2>
+          <p>Please check your mobile phone for the payment prompt.</p>
+        </div>
+        <div class="status-details">
+          <p><strong>Status:</strong> <span class="status-pending">Pending Confirmation</span></p>
+          <p><strong>Reference:</strong> {{ transaction.reference[:50] }}...</p>
+          <p><strong>Amount:</strong> ${{ "%.2f"|format(transaction.amount) }}</p>
+          <p><strong>Payment Method:</strong> {{ transaction.payment_method.title() }}</p>
+          <p><strong>Mobile:</strong> {{ transaction.mobile_number }}</p>
+        </div>
+        <div class="action-buttons">
+          <button onclick="checkPaymentStatus()" class="action-btn refresh-btn">
+            🔄 Check Status
+          </button>
+          <a href="{{ url_for('home') }}" class="action-btn">
+            🏠 Back to Home
+          </a>
+        </div>
+        <div class="instructions">
+          <h3>Next Steps:</h3>
+          <ol>
+            <li>Check your mobile phone for the payment prompt</li>
+            <li>Enter your mobile money PIN to authorize payment</li>
+            <li>Wait for confirmation message</li>
+            <li>Click "Check Status" to verify payment completion</li>
+          </ol>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="status-icon error-icon">
+        ❓
+      </div>
+      <div class="status-message">
+        <h2>No Payment Found</h2>
+        <p>No pending payment transaction was found.</p>
+      </div>
+      <div class="action-buttons">
+        <a href="{{ url_for('home') }}" class="action-btn">
+          🏠 Back to Home
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Hidden input to indicate if auto-checking should be enabled -->
+{% if transaction and transaction.status != 'paid' and transaction.status != 'error' %}
+  <input type="hidden" id="auto-check-status" value="true">
+{% endif %}
+
+<script src="{{ url_for('static', filename='payment_status.js') }}"></script>
+{% endblock %}

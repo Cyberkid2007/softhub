@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Login / Sign Up - SoftHub{% endblock %}
+
+{% block head %}
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 id="form-title">Create Your Account</h1>
+      <p id="form-subtitle">Join SoftHub and start your journey</p>
+    </div>
+
+    <form id="auth-form" method="POST" action="{{ url_for('login') }}">
+      {{ form.hidden_tag() }}
+      <input type="hidden" id="form-mode" name="form_mode" value="signup">
+
+      <div class="input-group">
+        <label for="username">{{ form.username.label.text }}</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          {{ form.username(class="auth-input", placeholder="Enter your username") }}
+        </div>
+        {% if form.username.errors %}
+          {% for error in form.username.errors %}
+            <span class="error-message">{{ error }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <div class="input-group" id="email-field" style="display:block;">
+        <label for="email">{{ form.email.label.text }}</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          {{ form.email(class="auth-input", placeholder="Enter your email") }}
+        </div>
+        {% if form.email.errors %}
+          {% for error in form.email.errors %}
+            <span class="error-message">{{ error }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <div class="input-group">
+        <label for="password">{{ form.password.label.text }}</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          {{ form.password(class="auth-input", placeholder="Enter your password", id="password") }}
+          <button type="button" id="toggle-password" class="toggle-password-btn">👁️</button>
+        </div>
+        <div id="password-strength" class="password-strength">
+          <div id="strength-bar" class="strength-bar"></div>
+          <span id="strength-text" class="strength-text"></span>
+        </div>
+        {% if form.password.errors %}
+          {% for error in form.password.errors %}
+            <span class="error-message">{{ error }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <div class="input-group" id="role-field" style="display:block;">
+        <label for="role">{{ form.role.label.text }}</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🏷️</span>
+          {{ form.role(class="auth-input") }}
+        </div>
+        {% if form.role.errors %}
+          {% for error in form.role.errors %}
+            <span class="error-message">{{ error }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <div class="input-group" id="developer-fieActions
+1 	admin 	admin@example.com 	Admin 	Protectedlds" style="display:none;">
+        <label for="paynow_number">{{ form.paynow_number.label.text }}</label>
+        <div class="input-wrapper">
+          <span class="input-icon">💳</span>
+          {{ form.paynow_number(class="auth-input", placeholder="Enter your Paynow number") }}
+        </div>
+        {% if form.paynow_number.errors %}
+          {% for error in form.paynow_number.errors %}
+            <span class="error-message">{{ error }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <button type="submit" id="submit-btn" name="submit" value="Sign Up" class="auth-button">
+        <span id="submit-text">Create Account</span>
+        <span id="loading-spinner" style="display:none;">⏳</span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p id="toggle-link">
+        Already have an account?
+        <a href="#" id="toggle-form" class="auth-link">Sign in here</a>
+      </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+</div>
+{% endblock %}

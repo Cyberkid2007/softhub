@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Software - SoftHub{% endblock %}
+
+{% block extra_styles %}
+<style>
+.software-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.software-card {
+  background: linear-gradient(135deg, #1e1e1e 0%, #252526 100%);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  color: #d4d4d4;
+  border: 1px solid #3c3c3c;
+  position: relative;
+  overflow: hidden;
+}
+
+.software-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #569cd6, #4ec9b0, #9cdcfe);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.software-card:hover::before {
+  opacity: 1;
+}
+
+.software-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+  border-color: #569cd6;
+}
+
+.software-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  transition: transform 0.3s ease;
+}
+
+.software-card:hover .software-image {
+  transform: scale(1.05);
+}
+
+.software-card h3 {
+  color: #569cd6;
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.software-card p {
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+  font-size: 0.85rem;
+  color: #9cdcfe;
+}
+
+.price {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #4ec9b0;
+  margin: 0.5rem 0;
+  display: flex;
+  align-items: center;
+}
+
+.price::before {
+  content: '$';
+  margin-right: 0.25rem;
+  color: #6a9955;
+}
+
+.category {
+  color: #ffd700;
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
+.developer {
+  color: #6a9955;
+  font-size: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  margin: 0.5rem 0;
+  font-size: 0.8rem;
+}
+
+.rating span {
+  margin-left: 0.5rem;
+  color: #9cdcfe;
+}
+
+.view-details-btn {
+  background: linear-gradient(135deg, #0e70c0 0%, #005a9e 100%);
+  color: #ffffff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.view-details-btn:hover {
+  background: linear-gradient(135deg, #005a9e 0%, #0e70c0 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(14, 112, 192, 0.3);
+}
+
+.no-software {
+  text-align: center;
+  color: #9cdcfe;
+  font-style: italic;
+  margin: 3rem 0;
+  font-size: 1.1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .software-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .software-card {
+    padding: 0.75rem;
+  }
+
+  .software-image {
+    height: 100px;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terminal">
+  <h1>Software Repository</h1>
+  <p class="code-line">Browse available software packages</p>
+
+  {% if software %}
+    <div class="software-grid">
+      {% for item in software %}
+        <div class="software-card">
+          {% if item.image_path %}
+            <img src="{{ url_for('static', filename='uploads/' + item.image_path) }}" alt="{{ item.name }}" class="software-image">
+          {% else %}
+            <div class="software-image" style="background-color: #252526; display: flex; align-items: center; justify-content: center; color: #569cd6; font-size: 0.8rem;">
+              <span>No Preview</span>
+            </div>
+          {% endif %}
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.description[:80] }}{% if item.description|length > 80 %}...{% endif %}</p>
+          <div class="price">${{ "%.2f"|format(item.price) }}</div>
+          <div class="category">Category: {{ item.category or 'N/A' }}</div>
+          <div class="developer">By: {{ item.developer.username }}</div>
+          {% if item.reviews %}
+            <div class="rating">
+              {% set avg_rating = item.reviews|map(attribute='rating')|list|sum / item.reviews|length %}
+              {% for i in range(1, 6) %}
+                {% if i <= avg_rating|round(0, 'floor') %}
+                  ⭐
+                {% else %}
+                  ☆
+                {% endif %}
+              {% endfor %}
+              <span>({{ "%.1f"|format(avg_rating) }})</span>
+            </div>
+          {% else %}
+            <div class="rating" style="color: #666; font-style: italic;">No ratings yet</div>
+          {% endif %}
+          <a href="{{ url_for('software_detail', software_id=item.id) }}" class="view-details-btn">View Details</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="no-software">No software packages available in the repository.</p>
+  {% endif %}
+</div>
+{% endblock %}

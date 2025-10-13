@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - {{ software.name }} - SoftHub{% endblock %}
+
+{% block extra_styles %}
+<style>
+.payment-terminal {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  font-family: 'Courier New', monospace;
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  border: 1px solid #333;
+}
+
+.payment-header {
+  border-bottom: 1px solid #569cd6;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.payment-header h1 {
+  color: #569cd6;
+  margin-bottom: 0.5rem;
+}
+
+.payment-header p {
+  color: #9cdcfe;
+  margin-bottom: 0;
+}
+
+.software-summary {
+  background-color: rgba(14, 148, 126, 0.2);
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 2rem;
+}
+
+.software-summary h3 {
+  color: #4ec9b0;
+  margin-bottom: 0.5rem;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  color: #d4d4d4;
+}
+
+.total-amount {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #ffd700;
+  border-top: 1px solid #569cd6;
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+.payment-form .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.payment-form label {
+  display: block;
+  color: #4ec9b0;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.payment-form select,
+.payment-form input {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  color: #d4d4d4;
+  font-family: 'Courier New', monospace;
+  font-size: 1rem;
+}
+
+.payment-form select:focus,
+.payment-form input:focus {
+  border-color: #569cd6;
+  outline: none;
+}
+
+.payment-form select option {
+  background-color: #252526;
+  color: #d4d4d4;
+}
+
+.pay-button {
+  background-color: #0e70c0;
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-family: 'Courier New', monospace;
+  width: 100%;
+  transition: background-color 0.3s;
+}
+
+.pay-button:hover {
+  background-color: #005a9e;
+}
+
+.pay-button:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+}
+
+
+
+.error-message {
+  color: #f44747;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.success-message {
+  color: #6a9955;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terminal">
+  <div class="payment-terminal">
+    <div class="payment-header">
+      <h1>Payment Terminal</h1>
+      <p class="code-line">Initiating Secure payment processing for {{ software.name }}</p>
+    </div>
+
+    <div class="software-summary">
+      <h3>Order Summary</h3>
+      <div class="summary-item">
+        <span>Software:</span>
+        <span>{{ software.name }}</span>
+      </div>
+      <div class="summary-item">
+        <span>Developer:</span>
+        <span>{{ software.developer.username }}</span>
+      </div>
+      <div class="summary-item">
+        <span>Category:</span>
+        <span>{{ software.category or 'N/A' }}</span>
+      </div>
+      <div class="summary-item total-amount">
+        <span>Total Amount:</span>
+        <span>${{ "%.2f"|format(software.price) }}</span>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('process_payment', software_id=software.id) }}" class="payment-form">
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        <label for="payment_method">Payment Method:</label>
+        {{ form.payment_method(class="form-control") }}
+        <small style="color: #9cdcfe;">Select your preferred mobile money service</small>
+        {% if form.payment_method.errors %}
+          <div class="error-message">{{ form.payment_method.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="phone_number">Phone Number:</label>
+        {{ form.phone_number(class="form-control", placeholder="e.g., 0771234567") }}
+        <small style="color: #9cdcfe;">Enter your mobile money number</small>
+        {% if form.phone_number.errors %}
+          <div class="error-message">{{ form.phone_number.errors[0] }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="pay-button" id="payButton">
+        Initiate Payment - ${{ "%.2f"|format(software.price) }}
+      </button>
+    </form>
+
+    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #333;">
+      <p style="color: #6a9955; font-size: 0.9rem; text-align: center;">
+        🔒 Secure payment powered by Paynow Zimbabwe
+      </p>
+      <p style="color: #9cdcfe; font-size: 0.8rem; text-align: center; margin-top: 0.5rem;">
+        You will receive a payment prompt on your mobile phone
+      </p>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}

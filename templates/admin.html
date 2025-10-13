@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - SoftHub{% endblock %}
+
+{% block extra_styles %}
+<style>
+.admin-dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #1e1e1e 0%, #252526 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  border: 1px solid #3c3c3c;
+  transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card h3 {
+  color: #569cd6;
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+
+.stat-card p {
+  color: #e9e9e9;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.admin-section {
+  background: linear-gradient(135deg, #1e1e1e 0%, #252526 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #3c3c3c;
+}
+
+.admin-section h2 {
+  color: #569cd6;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #3c3c3c;
+  padding-bottom: 0.5rem;
+}
+
+.search-box {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  background-color: #252526;
+  color: #d4d4d4;
+  margin-bottom: 1rem;
+}
+
+.search-box:focus {
+  outline: none;
+  border-color: #569cd6;
+}
+
+.user-table, .software-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.user-table th, .user-table td,
+.software-table th, .software-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.user-table th, .software-table th {
+  background-color: #3333338a;
+  color: #569cd6;
+  font-weight: 600;
+}
+
+.user-table tr:hover, .software-table tr:hover {
+  background-color: #2a2d2e;
+}
+
+.user-table td, .software-table td {
+  color: #d4d4d4;
+}
+
+.action-btn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s;
+}
+
+.action-btn:hover {
+  background-color: #c82333;
+}
+
+.view-btn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: none;
+  display: inline-block;
+  margin-right: 0.5rem;
+  transition: background-color 0.3s;
+}
+
+.view-btn:hover {
+  background-color: #218838;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pagination a {
+  color: #569cd6;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border: 1px solid #569cd6;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+.pagination a:hover {
+  background-color: #569cd6;
+  color: white;
+}
+
+.pagination span {
+  color: #9cdcfe;
+}
+
+.software-image {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.no-data {
+  text-align: center;
+  color: #9cdcfe;
+  font-style: italic;
+  padding: 2rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+  <h1 style="color: #569cd6; text-align: center; margin-bottom: 2rem;">Admin Dashboard</h1>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>{{ users|length }}</h3>
+      <p>Total Users</p>
+    </div>
+    <div class="stat-card">
+      <h3>{{ software_list.total }}</h3>
+      <p>Total Software</p>
+    </div>
+    <div class="stat-card">
+      <h3>{{ (software_list.items|map(attribute='download_count')|list|sum) or 0 }}</h3>
+      <p>Total Downloads</p>
+    </div>
+    <div class="stat-card">
+      <h3>{{ (software_list.items|map(attribute='price')|list|sum) or 0.00 }}</h3>
+      <p>Total Value ($)</p>
+    </div>
+  </div>
+
+  <!-- User Management -->
+  <div class="admin-section">
+    <h2>User Management</h2>
+    <input type="text" class="search-box" placeholder="Search users..." id="userSearch">
+
+    {% if users %}
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody">
+        {% for user in users %}
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email or 'N/A' }}</td>
+          <td>
+            <span class="role-badge {{ user.role }}">{{ user.role|title }}</span>
+          </td>
+          <td>
+            {% if user.role != 'admin' %}
+            <form method="post" action="{{ url_for('delete_user', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this user?');">
+              <button type="submit" class="action-btn">Delete</button>
+            </form>
+            {% else %}
+            <span style="color: #6a9955;">Protected</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="no-data">No users found.</p>
+    {% endif %}
+  </div>
+
+  <!-- Software Management -->
+  <div class="admin-section">
+    <h2>Software Management</h2>
+    <input type="text" class="search-box" placeholder="Search software..." id="softwareSearch">
+
+    {% if software_list.items %}
+    <table class="software-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Developer</th>
+          <th>Price</th>
+          <th>Downloads</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="softwareTableBody">
+        {% for software in software_list.items %}
+        <tr>
+          <td>{{ software.id }}</td>
+          <td>
+            <img src="{{ url_for('static', filename='uploads/' + software.image_path) if software.image_path else url_for('static', filename='pic.jpg') }}"
+                 alt="Software Image" class="software-image">
+          </td>
+          <td>
+            <a href="{{ url_for('software_detail', software_id=software.id) }}" class="view-btn">View</a>
+            {{ software.name }}
+          </td>
+          <td>{{ software.developer.username }}</td>
+          <td>${{ "%.2f"|format(software.price) }}</td>
+          <td>{{ software.download_count or 0 }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_software', software_id=software.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this software?');">
+              <button type="submit" class="action-btn">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      {% if software_list.has_prev %}
+        <a href="{{ url_for('admin', page=software_list.prev_num) }}">Previous</a>
+      {% endif %}
+      <span>Page {{ software_list.page }} of {{ software_list.pages }}</span>
+      {% if software_list.has_next %}
+        <a href="{{ url_for('admin', page=software_list.next_num) }}">Next</a>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="no-data">No software found.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function filterTable(searchInput, tableBody) {
+  const filter = searchInput.value.toLowerCase();
+  const rows = tableBody.getElementsByTagName('tr');
+
+  for (let i = 0; i < rows.length; i++) {
+    const cells = rows[i].getElementsByTagName('td');
+    let shouldShow = false;
+
+    for (let j = 0; j < cells.length; j++) {
+      if (cells[j]) {
+        const text = cells[j].textContent || cells[j].innerText;
+        if (text.toLowerCase().indexOf(filter) > -1) {
+          shouldShow = true;
+          break;
+        }
+      }
+    }
+
+    rows[i].style.display = shouldShow ? '' : 'none';
+  }
+}
+
+document.getElementById('userSearch').addEventListener('keyup', function() {
+  filterTable(this, document.getElementById('userTableBody'));
+});
+
+document.getElementById('softwareSearch').addEventListener('keyup', function() {
+  filterTable(this, document.getElementById('softwareTableBody'));
+});
+</script>
+{% endblock %}
+
+

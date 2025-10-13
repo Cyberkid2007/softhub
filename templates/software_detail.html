@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}{{ software.name }} - SoftHub{% endblock %}
+
+{% block extra_styles %}
+<style>
+.software-detail-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.software-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.software-title {
+  color: #569cd6;
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.software-price {
+  font-size: 1.5rem;
+  color: #4ec9b0;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.software-meta {
+  color: #9cdcfe;
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.software-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.software-image-large {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.software-info {
+  background-color: rgba(14, 148, 126, 0.397);
+  padding: 1.5rem;
+  border-radius: 8px;
+  color: white;
+}
+
+.software-description {
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.software-details p {
+  margin-bottom: 0.5rem;
+  color: #d4d4d4;
+}
+
+.software-details strong {
+  color: #4ec9b0;
+}
+
+.action-buttons {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.download-btn {
+  background-color: #0e70c0;
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-family: 'Courier New', monospace;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.3s;
+  margin: 0 0.5rem;
+}
+
+.download-btn:hover {
+  background-color: #005a9e;
+}
+
+.buy-btn {
+  background-color: #4ec9b0;
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-family: 'Courier New', monospace;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.3s;
+  margin: 0 0.5rem;
+}
+
+.buy-btn:hover {
+  background-color: #369a7e;
+}
+
+.free-badge {
+  background-color: #6a9955;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  display: inline-block;
+  margin-left: 1rem;
+}
+
+.back-link {
+  color: #9cdcfe;
+  text-decoration: none;
+  font-style: italic;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.back-link:hover {
+  color: #569cd6;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terminal">
+  <div class="software-detail-container">
+    <a href="{{ url_for('browse') }}" class="back-link">← Back to Software Repository</a>
+
+    <div class="software-header">
+      <h1 class="software-title">{{ software.name }}</h1>
+      {% if software.price == 0 %}
+        <span class="free-badge">FREE</span>
+      {% endif %}
+      <p class="software-price">
+        {% if software.price == 0 %}
+          Free Download
+        {% else %}
+          ${{ "%.2f"|format(software.price) }}
+        {% endif %}
+      </p>
+      <p class="software-meta">
+        Category: {{ software.category or 'N/A' }} |
+        Developer: {{ software.developer.username }} |
+        Downloads: {{ software.download_count }} |
+        Rating: {{ "%.1f"|format(avg_rating) }}/5 ⭐ ({{ reviews|length }} review{{ 's' if reviews|length != 1 else '' }})
+      </p>
+    </div>
+
+    <div class="software-content">
+      <div class="software-image-container">
+        {% if software.image_path %}
+          <img src="{{ url_for('static', filename='uploads/' + software.image_path) }}" alt="{{ software.name }}" class="software-image-large">
+        {% else %}
+          <div class="software-image-large" style="background-color: #252526; display: flex; align-items: center; justify-content: center; color: #569cd6; font-size: 1.2rem;">
+            No Preview Available
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="software-info">
+        <h3 style="color: #569cd6; margin-bottom: 1rem;">Description</h3>
+        <p class="software-description">{{ software.description }}</p>
+
+        <div class="software-details">
+          <p><strong>Software ID:</strong> {{ software.id }}</p>
+          <p><strong>Developer:</strong> {{ software.developer.username }}</p>
+          <p><strong>Category:</strong> {{ software.category or 'N/A' }}</p>
+          <p><strong>Price:</strong> ${{ "%.2f"|format(software.price) }}</p>
+          <p><strong>Downloads:</strong> {{ software.download_count }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      {% if software.price == 0 %}
+        <a href="{{ url_for('download', software_id=software.id) }}" class="download-btn">
+          Download Now
+        </a>
+      {% else %}
+        <a href="{{ url_for('buy', software_id=software.id) }}" class="buy-btn">
+          Purchase Software
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Review Section -->
+    <div class="review-section">
+      <h3 style="color: #569cd6; margin: 2rem 0 1rem 0; border-bottom: 1px solid #333; padding-bottom: 0.5rem;">
+        Reviews & Ratings
+      </h3>
+
+      <!-- Review Form -->
+      {% if not existing_review %}
+        <div class="review-form-container">
+          <h4 style="color: #4ec9b0; margin-bottom: 1rem;">Write a Review</h4>
+          <form method="POST" class="review-form">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+              <label for="rating" style="color: #4ec9b0; display: block; margin-bottom: 0.5rem;">Rating:</label>
+              {{ form.rating(class="form-control", style="width: 100px;") }}
+              <small style="color: #9cdcfe;">1-5 stars</small>
+              {% if form.rating.errors %}
+                <div style="color: #f44747; font-size: 0.9rem; margin-top: 0.25rem;">{{ form.rating.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label for="comment" style="color: #4ec9b0; display: block; margin-bottom: 0.5rem;">Comment (Optional):</label>
+              {{ form.comment(class="form-control", rows="3", placeholder="Share your experience with this software...") }}
+              {% if form.comment.errors %}
+                <div style="color: #f44747; font-size: 0.9rem; margin-top: 0.25rem;">{{ form.comment.errors[0] }}</div>
+              {% endif %}
+            </div>
+            {{ form.submit(class="btn btn-primary", style="background-color: #0e70c0; border: none;") }}
+          </form>
+        </div>
+      {% else %}
+        <p style="color: #6a9955; font-style: italic; margin: 1rem 0;">
+          ✅ You have already reviewed this software.
+        </p>
+      {% endif %}
+
+      <!-- Reviews Display -->
+      {% if reviews %}
+        <div class="reviews-list">
+          <h4 style="color: #4ec9b0; margin: 2rem 0 1rem 0;">All Reviews ({{ reviews|length }})</h4>
+          {% for review in reviews %}
+            <div class="review-item" style="background-color: rgba(14, 148, 126, 0.2); padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+              <div class="review-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <strong style="color: #569cd6;">{{ review.user.username }}</strong>
+                <div style="color: #ffd700;">
+                  {% for i in range(1, 6) %}
+                    {% if i <= review.rating %}
+                      ⭐
+                    {% else %}
+                      ☆
+                    {% endif %}
+                  {% endfor %}
+                  <span style="margin-left: 0.5rem; color: #9cdcfe;">({{ review.rating }}/5)</span>
+                </div>
+              </div>
+              {% if review.comment %}
+                <p style="color: #d4d4d4; margin-bottom: 0.5rem;">{{ review.comment }}</p>
+              {% endif %}
+              <small style="color: #888; font-style: italic;">
+                {{ review.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+              </small>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: #9cdcfe; font-style: italic; text-align: center; margin: 2rem 0;">
+          No reviews yet. Be the first to review this software!
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

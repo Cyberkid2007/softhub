@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+{% block title %}Developer Dashboard - SoftHub{% endblock %}
+
+{% block extra_styles %}
+<style>
+.developer-dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.dashboard-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+  color: #569cd6;
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-header p {
+  color: #9cdcfe;
+  font-size: 1.1rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #1e1e1e 0%, #252526 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  border: 1px solid #3c3c3c;
+  transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card h3 {
+  color: #569cd6;
+  margin-bottom: 0.5rem;
+  font-size: 1.8rem;
+}
+
+.stat-card p {
+  color: #9cdcfe;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+.upload-section, .software-section {
+  background: linear-gradient(135deg, #1e1e1e 0%, #252526 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #3c3c3c;
+}
+
+.upload-section h2, .software-section h2 {
+  color: #569cd6;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #3c3c3c;
+  padding-bottom: 0.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  color: #4ec9b0;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  background-color: #252526;
+  color: #d4d4d4;
+  font-family: 'Courier New', monospace;
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #569cd6;
+}
+
+.form-control::placeholder {
+  color: #666;
+}
+
+.form-text {
+  color: #9cdcfe;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0e70c0 0%, #005a9e 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #005a9e 0%, #0e70c0 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(14, 112, 192, 0.3);
+}
+
+.error {
+  color: #f44747;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+.software-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.software-item {
+  background: linear-gradient(135deg, #252526 0%, #2a2d2e 100%);
+  border-radius: 8px;
+  padding: 1rem;
+  border: 1px solid #3c3c3c;
+  transition: transform 0.3s ease;
+}
+
+.software-item:hover {
+  transform: translateY(-3px);
+  border-color: #569cd6;
+}
+
+.software-item h4 {
+  color: #569cd6;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.software-item p {
+  color: #9cdcfe;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.software-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.3s;
+}
+
+.btn-secondary:hover {
+  background-color: #5a6268;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: background-color 0.3s;
+}
+
+.btn-danger:hover {
+  background-color: #c82333;
+}
+
+.no-software {
+  text-align: center;
+  color: #9cdcfe;
+  font-style: italic;
+  padding: 2rem;
+}
+
+.reviews-section {
+  background: linear-gradient(135deg, #1e1e1e 0%, #252526 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #3c3c3c;
+  margin-top: 2rem;
+}
+
+.reviews-section h2 {
+  color: #569cd6;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #3c3c3c;
+  padding-bottom: 0.5rem;
+}
+
+.reviews-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.review-item {
+  background: linear-gradient(135deg, #252526 0%, #2a2d2e 100%);
+  border-radius: 8px;
+  padding: 1rem;
+  border: 1px solid #3c3c3c;
+  transition: transform 0.3s ease;
+}
+
+.review-item:hover {
+  transform: translateY(-2px);
+  border-color: #569cd6;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.review-header h4 {
+  color: #569cd6;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.review-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.star {
+  color: #ffd700;
+  font-size: 1rem;
+}
+
+.star.filled {
+  color: #ffed4e;
+}
+
+.rating-text {
+  color: #9cdcfe;
+  font-size: 0.85rem;
+  margin-left: 0.5rem;
+}
+
+.review-comment {
+  color: #d4d4d4;
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+.review-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #9cdcfe;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.no-reviews {
+  text-align: center;
+  color: #9cdcfe;
+  font-style: italic;
+  padding: 2rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="developer-dashboard">
+  <div class="dashboard-header">
+    <h1>Developer Dashboard</h1>
+    <p>Welcome back, {{ session.get('username') }}! Manage your software and track your progress.</p>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>{{ software_count }}</h3>
+      <p>Software Uploaded</p>
+    </div>
+    <div class="stat-card">
+      <h3>{{ total_downloads }}</h3>
+      <p>Total Downloads</p>
+    </div>
+    <div class="stat-card">
+      <h3>{{ "%.2f"|format((software_list|map(attribute='price')|list|sum) or 0.00) }}</h3>
+      <p>Total Revenue ($)</p>
+    </div>
+    <div class="stat-card">
+      <h3>{{ "%.1f"|format((software_list|map(attribute='reviews')|list|map('length')|sum / software_count) if software_count > 0 else 0.0) }}</h3>
+      <p>Avg Rating</p>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <!-- Upload Section -->
+    <div class="upload-section">
+      <h2>Upload New Software</h2>
+      <form method="post" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+          <label for="name">Software Name *</label>
+          {{ form.name(class="form-control", placeholder="Enter software name") }}
+          {% if form.name.errors %}
+            <span class="error">{{ form.name.errors[0] }}</span>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="description">Description *</label>
+          {{ form.description(class="form-control", placeholder="Describe your software", rows=4) }}
+          {% if form.description.errors %}
+            <span class="error">{{ form.description.errors[0] }}</span>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="price">Price ($)</label>
+          {{ form.price(class="form-control", placeholder="0.00 (leave empty for free)", step="0.01") }}
+          <span class="form-text">Leave empty or set to 0.00 for free software.</span>
+          {% if form.price.errors %}
+            <span class="error">{{ form.price.errors[0] }}</span>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          {{ form.category(class="form-control", placeholder="e.g., Productivity, Games, Utilities") }}
+          {% if form.category.errors %}
+            <span class="error">{{ form.category.errors[0] }}</span>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="file">Software File *</label>
+          {{ form.file(class="form-control") }}
+          {% if form.file.errors %}
+            <span class="error">{{ form.file.errors[0] }}</span>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="image">Preview Image (optional)</label>
+          {{ form.image(class="form-control") }}
+          {% if form.image.errors %}
+            <span class="error">{{ form.image.errors[0] }}</span>
+          {% endif %}
+        </div>
+        <button type="submit" class="btn-primary">Upload Software</button>
+      </form>
+    </div>
+
+    <!-- Software Management -->
+    <div class="software-section">
+      <h2>Your Software</h2>
+      {% if software_list %}
+      <div class="software-list">
+        {% for software in software_list %}
+        <div class="software-item">
+          <h4>{{ software.name }}</h4>
+          <p>{{ software.description[:100] }}{% if software.description|length > 100 %}...{% endif %}</p>
+          <p><strong>Price:</strong> ${{ "%.2f"|format(software.price) }}</p>
+          <p><strong>Downloads:</strong> {{ software.download_count or 0 }}</p>
+          <p><strong>Category:</strong> {{ software.category or 'N/A' }}</p>
+          <div class="software-actions">
+            <a href="{{ url_for('software_detail', software_id=software.id) }}" class="btn-secondary">View</a>
+            <a href="{{ url_for('buy', software_id=software.id) }}" class="btn-secondary">Edit</a>
+            <form method="post" action="{{ url_for('delete_software', software_id=software.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this software?');">
+              <button type="submit" class="btn-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-software">You haven't uploaded any software yet. Use the form on the left to get started!</p>
+      {% endif %}
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <h2>Reviews & Feedback</h2>
+      {% if all_reviews %}
+      <div class="reviews-list">
+        {% for review in all_reviews %}
+        <div class="review-item">
+          <div class="review-header">
+            <h4>{{ review.software_name }}</h4>
+            <div class="review-rating">
+              {% for i in range(1, 6) %}
+                {% if i <= review.rating %}
+                  <span class="star filled">★</span>
+                {% else %}
+                  <span class="star">☆</span>
+                {% endif %}
+              {% endfor %}
+              <span class="rating-text">({{ review.rating }}/5)</span>
+            </div>
+          </div>
+          <p class="review-comment">{{ review.comment or 'No comment provided' }}</p>
+          <div class="review-meta">
+            <span>By: {{ review.user }}</span>
+            <span>{{ review.created_at.strftime('%Y-%m-%d %H:%M') if review.created_at else 'N/A' }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-reviews">No reviews yet. Reviews will appear here once users leave feedback on your software.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
