@@ -385,6 +385,7 @@
         <div class="form-group">
           <label for="file">Software File *</label>
           {{ form.file(class="form-control") }}
+          <span class="form-text">Allowed formats: exe, msi, dmg, pkg, deb, rpm, app, jar, zip, rar, 7z, tar.gz, tar.bz2, tar.xz</span>
           {% if form.file.errors %}
             <span class="error">{{ form.file.errors[0] }}</span>
           {% endif %}

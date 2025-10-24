@@ -34,45 +34,99 @@ A comprehensive web application for a multi-vendor software marketplace with int
 ## Installation & Setup
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.11+
 - pip package manager
-- Paynow merchant account
+- Paynow merchant account (for payment processing)
 
-### 1. Clone the Repository
-```bash
-git clone <repository-url>
-cd softhub
-```
+### Development Setup
 
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+1. **Clone the Repository**
+   ```bash
+   git clone <repository-url>
+   cd softhub
+   ```
 
-### 3. Configure Paynow Integration
-1. Get your Paynow Integration ID and Key from your Paynow merchant dashboard
-2. Copy `.env.example` to `.env`:
+2. **Create Virtual Environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install Dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Configure Environment**
    ```bash
    cp .env.example .env
-   ```
-3. Update the `.env` file with your Paynow credentials:
-   ```env
-   PAYNOW_INTEGRATION_ID=your_actual_integration_id
-   PAYNOW_INTEGRATION_KEY=your_actual_integration_key
-   FLASK_SECRET_KEY=your_secret_key_here
+   # Edit .env with your actual credentials
    ```
 
-### 4. Initialize Database
-```bash
-python app.py
+5. **Initialize Database**
+   ```bash
+   python app.py
+   ```
+
+6. **Run Development Server**
+   ```bash
+   export FLASK_ENV=development
+   python app.py
+   ```
+   The application will be available at `http://localhost:5000`
+
+### Production Deployment
+
+#### Option 1: Direct Server Deployment
+
+1. **Configure Production Environment**
+   ```bash
+   cp .env.example .env
+   # Edit .env with production values
+   export FLASK_ENV=production
+   export FLASK_SECRET_KEY=your-super-secret-key
+   ```
+
+2. **Run Production Server**
+   ```bash
+   ./start.sh
+   ```
+   The application will be available at `http://localhost:8000`
+
+#### Option 2: Docker Deployment
+
+1. **Build and Run with Docker Compose**
+   ```bash
+   docker-compose up -d
+   ```
+   The application will be available at `http://localhost`
+
+#### Option 3: Manual Gunicorn Deployment
+
+1. **Install Gunicorn**
+   ```bash
+   pip install gunicorn
+   ```
+
+2. **Run with Gunicorn**
+   ```bash
+   gunicorn --config gunicorn.conf.py app:app
+   ```
+
+### Environment Configuration
+
+Copy `.env.example` to `.env` and configure:
+
+```env
+FLASK_ENV=production
+FLASK_SECRET_KEY=your-super-secret-key-change-this-in-production
+PAYNOW_INTEGRATION_ID=your_paynow_integration_id
+PAYNOW_INTEGRATION_KEY=your_paynow_integration_key
 ```
 
-### 5. Run the Application
-```bash
-python app.py
-```
+### Health Check
 
-The application will be available at `http://localhost:5000`
+The application includes a health check endpoint at `/health` for monitoring.
 
 ## Payment Flow
 
@@ -133,12 +187,26 @@ The application will be available at `http://localhost:5000`
 
 ## Security Features
 
-- **Session-based Authentication**: Secure user sessions
+- **Session-based Authentication**: Secure user sessions with HTTPOnly and Secure flags
 - **Role-based Access Control**: Different permissions for users, developers, admins
 - **CSRF Protection**: Form security with Flask-WTF
 - **Input Validation**: Comprehensive form validation
 - **Secure File Uploads**: File type and size restrictions
 - **Payment Verification**: Real-time payment status checking
+- **Security Headers**: X-Frame-Options, X-Content-Type-Options, CSP headers
+- **Environment Variable Secrets**: No hardcoded secrets in production
+- **Production Logging**: Structured logging with log rotation
+
+## Production Features
+
+- **WSGI Server**: Gunicorn for production serving
+- **Reverse Proxy**: Nginx for static file serving and load balancing
+- **Docker Support**: Containerized deployment with Docker Compose
+- **Health Checks**: Application health monitoring endpoint
+- **Log Rotation**: Automatic log file rotation and management
+- **Graceful Shutdown**: Proper application shutdown handling
+- **Static File Optimization**: Long-term caching headers for static assets
+- **Gzip Compression**: Response compression for better performance
 
 ## Development
 

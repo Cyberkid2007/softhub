@@ -15,14 +15,40 @@ import smtplib
 from email.mime.text import MIMEText
 from paynow import Paynow
 from dotenv import load_dotenv
+import logging
+from logging.handlers import RotatingFileHandler
+import zipfile
 
 # Load environment variables from .env file
 load_dotenv()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your_secret_key_here'
+
+# Production configuration
+app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY', 'dev-secret-key-change-in-production')
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{os.path.join(app.instance_path, "softmarket.db")}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+# Production settings
+app.config['DEBUG'] = os.environ.get('FLASK_ENV') == 'development'
+app.config['TESTING'] = False
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get('FLASK_ENV') == 'production'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+
+# Configure logging
+if not app.debug:
+    # Production logging
+    if not os.path.exists('logs'):
+        os.mkdir('logs')
+    file_handler = RotatingFileHandler('logs/softhub.log', maxBytes=10240, backupCount=10)
+    file_handler.setFormatter(logging.Formatter(
+        '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+    ))
+    file_handler.setLevel(logging.INFO)
+    app.logger.addHandler(file_handler)
+    app.logger.setLevel(logging.INFO)
+    app.logger.info('SoftHub startup')
 
 # Paynow Configuration
 PAYNOW_ID = os.environ.get("PAYNOW_INTEGRATION_ID", "your_integration_id")
@@ -177,6 +203,12 @@ class AuthForm(FlaskForm):
     role = SelectField('Role', choices=[('user', 'User'), ('developer', 'Developer'), ('admin', 'Admin')], default='user')
     paynow_number = StringField('Paynow Number (for developers)', validators=[Optional(), Length(min=10, max=20)])
 
+# Allowed file extensions for software uploads
+ALLOWED_EXTENSIONS = {'exe', 'msi', 'dmg', 'pkg', 'deb', 'rpm', 'app', 'jar', 'zip', 'rar', '7z', 'tar.gz', 'tar.bz2', 'tar.xz'}
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 # Software upload form
 class SoftwareUploadForm(FlaskForm):
     name = StringField('Software Name', validators=[DataRequired(), Length(max=150)])
@@ -231,7 +263,13 @@ def get_stats():
 
         return jsonify(stats)
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        app.logger.error(f'Stats API error: {str(e)}')
+        return jsonify({'error': 'Internal server error'}), 500
+
+@app.route('/health')
+def health_check():
+    """Health check endpoint for load balancers and monitoring"""
+    return jsonify({'status': 'healthy', 'timestamp': datetime.now(timezone.utc).isoformat()})
 
 @app.route('/about')
 def about():
@@ -281,6 +319,11 @@ def developer():
             return render_template('developer.html', form=form, software_count=software_count, total_downloads=total_downloads, software_list=software_list)
 
         if file:
+            # Validate file extension
+            if not allowed_file(file.filename):
+                flash('Invalid file type. Allowed types: exe, msi, dmg, pkg, deb, rpm, app, jar, zip, rar, 7z, tar.gz, tar.bz2, tar.xz', 'danger')
+                return render_template('developer.html', form=form, software_count=software_count, total_downloads=total_downloads, software_list=software_list)
+
             try:
                 filename = secure_filename(file.filename)
                 unique_filename = str(uuid.uuid4()) + '_' + filename
@@ -288,6 +331,22 @@ def developer():
                 os.makedirs(upload_folder, exist_ok=True)
                 file_path = os.path.join(upload_folder, unique_filename)
                 file.save(file_path)
+
+                # Validate zip files for security
+                if filename.lower().endswith('.zip'):
+                    try:
+                        with zipfile.ZipFile(file_path, 'r') as zip_ref:
+                            # Check for potentially dangerous files
+                            for file_info in zip_ref.filelist:
+                                if '..' in file_info.filename or file_info.filename.startswith('/'):
+                                    raise ValueError("Potentially dangerous path in zip file")
+                                # Check file size (max 100MB per file)
+                                if file_info.file_size > 100 * 1024 * 1024:
+                                    raise ValueError("File too large in zip archive")
+                    except Exception as e:
+                        os.remove(file_path)  # Remove the uploaded file
+                        flash(f'Invalid zip file: {str(e)}', 'danger')
+                        return render_template('developer.html', form=form, software_count=software_count, total_downloads=total_downloads, software_list=software_list)
                 image_filename = None
                 if image:
                     image_filename = secure_filename(image.filename)
@@ -838,4 +897,10 @@ if __name__ == '__main__':
         db.create_all()
         init_paynow_db()
         # Create or update default users
-    app.run(host='0.0.0.0', debug=True)
+    # Production-ready server configuration
+    if os.environ.get('FLASK_ENV') == 'development':
+        app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)), debug=True)
+    else:
+        # In production, use gunicorn or similar WSGI server
+        from gunicorn.app.wsgiapp import WSGIApplication
+        WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]").run()

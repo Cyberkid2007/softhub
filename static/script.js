@@ -109,7 +109,8 @@ document.addEventListener('DOMContentLoaded', function() {
     togglePasswordBtn.addEventListener('click', function() {
       isPasswordVisible = !isPasswordVisible;
       passwordInput.type = isPasswordVisible ? 'text' : 'password';
-      togglePasswordBtn.textContent = isPasswordVisible ? 'x' : '👁️';
+      togglePasswordBtn.textContent = isPasswordVisible ? '🙈' : '👁️';
+      togglePasswordBtn.style.color = isPasswordVisible ? '#ff6b6b' : '#007bff';
     });
   }
 

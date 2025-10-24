@@ -1,84 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign Up - SoftHub</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <header>
-    <div class="logo">SoftHub</div>
-    <nav>
-      <ul class="nav-menu">
-        <li><a href="{{ url_for('home') }}">Home</a></li>
-        <li><a href="{{ url_for('about') }}">About</a></li>
-        <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
-        <li><a href="{{ url_for('login') }}">Login</a></li>
-        <li><a href="{{ url_for('signup') }}" class="active">Sign Up</a></li>
-      </ul>
-      <div class="hamburger">
-        <div></div>
-        <div></div>
-        <div></div>
-      </div>
-    </nav>
-  </header>
-  <main>
-    <h1>Sign Up</h1>
-    <form method="POST">
-      {{ form.hidden_tag() }}
-      <div>
-        {{ form.username.label }}<br>
-        {{ form.username() }}<br>
-        {% if form.username.errors %}
-          {% for error in form.username.errors %}
-            <span style="color: red;">{{ error }}</span><br>
-          {% endfor %}
-        {% endif %}
-      </div>
-      <div>
-        {{ form.password.label }}<br>
-        {{ form.password() }}<br>
-        {% if form.password.errors %}
-          {% for error in form.password.errors %}
-            <span style="color: red;">{{ error }}</span><br>
-          {% endfor %}
-        {% endif %}
-      </div>
-      <div>
-        {{ form.confirm_password.label }}<br>
-        {{ form.confirm_password() }}<br>
-        {% if form.confirm_password.errors %}
-          {% for error in form.confirm_password.errors %}
-            <span style="color: red;">{{ error }}</span><br>
-          {% endfor %}
-        {% endif %}
-      </div>
-      <div>
-        {{ form.role.label }}<br>
-        {{ form.role() }}<br>
-        {% if form.role.errors %}
-          {% for error in form.role.errors %}
-            <span style="color: red;">{{ error }}</span><br>
-          {% endfor %}
-        {% endif %}
-      </div>
-      {{ form.submit() }}
-    </form>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <ul>
-          {% for category, message in messages %}
-            <li class="{{ category }}">{{ message }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    {% endwith %}
-  </main>
-  <footer>
-    <p>&copy; 2024 SoftHub</p>
-    <a href="{{ url_for('privacy') }}">Privacy Policy</a>
-  </footer>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Sign Up - SoftHub{% endblock %}
+
+{% block head %}
+<script>
+  // Redirect to login page with signup mode
+  window.location.href = "{{ url_for('login') }}?mode=signup";
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Redirecting to Login/Signup Form</h1>
+      <p>Please wait...</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
